@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07050e">
+  <meta name="description" content="إهداء بمناسبة العام الجديد… رسالةٌ من القلب، وحديقة زنابق حيّة تُزهر بالحروف وتتفاعل معك.">
+  <title>إهداء · كل عامٍ وأنتِ أجمل</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='86'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-act="overture">
+
+  <!-- ======================= SVG sprite ======================= -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- ornamental flourish divider -->
+      <symbol id="orn-line" viewBox="0 0 420 34">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M8 17 H150" opacity=".45"/>
+          <path d="M270 17 H412" opacity=".45"/>
+          <path d="M138 17 c 6 -7 14 -7 18 0 c -4 7 -12 7 -18 0 z" opacity=".8"/>
+          <path d="M282 17 c -6 -7 -14 -7 -18 0 c 4 7 12 7 18 0 z" opacity=".8"/>
+          <path d="M160 17 C 170 17, 174 8, 185 8 C 193 8, 198 13, 202 17"/>
+          <path d="M260 17 C 250 17, 246 8, 235 8 C 227 8, 222 13, 218 17"/>
+          <path d="M160 17 C 170 17, 174 26, 185 26 C 193 26, 198 21, 202 17" opacity=".55"/>
+          <path d="M260 17 C 250 17, 246 26, 235 26 C 227 26, 222 21, 218 17" opacity=".55"/>
+        </g>
+        <g fill="currentColor">
+          <path d="M210 3 L 215 17 L 210 31 L 205 17 Z"/>
+          <path d="M210 10.5 L 212 17 L 210 23.5 L 208 17 Z" fill="none" stroke="currentColor" stroke-width="1"/>
+          <circle cx="196" cy="17" r="1.7"/>
+          <circle cx="224" cy="17" r="1.7"/>
+          <circle cx="4" cy="17" r="1.5" opacity=".7"/>
+          <circle cx="416" cy="17" r="1.5" opacity=".7"/>
+        </g>
+      </symbol>
+
+      <!-- 4-point star -->
+      <symbol id="star4" viewBox="0 0 24 24">
+        <path d="M12 0.8 C 13.2 8 16 10.8 23.2 12 C 16 13.2 13.2 16 12 23.2 C 10.8 16 8 13.2 0.8 12 C 8 10.8 10.8 8 12 0.8 Z" fill="currentColor"/>
+      </symbol>
+
+      <!-- small heart -->
+      <symbol id="heart" viewBox="0 0 32 30">
+        <path d="M16 28.4 C 5.6 21.6 1 15.8 1 9.6 C 1 4.4 4.8 1 9.6 1 C 12.4 1 14.8 2.4 16 4.8 C 17.2 2.4 19.6 1 22.4 1 C 27.2 1 31 4.4 31 9.6 C 31 15.8 26.4 21.6 16 28.4 Z" fill="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ======================= night sky ======================= -->
+  <div class="night" aria-hidden="true">
+    <div class="night-base"></div>
+    <div class="night-nebula"></div>
+    <div class="night-rays"></div>
+    <canvas id="sky"></canvas>
+    <div class="night-vignette"></div>
+  </div>
+
+  <!-- ======================= lily garden ======================= -->
+  <section class="garden" id="garden" aria-label="بوكيه الزنابق الحي">
+    <div class="aura" id="aura" aria-hidden="true"></div>
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="view" width="1080" height="1920" aria-label="بوكيه زنابق مرسوم بالحروف يتحرك ويتفاعل معك"></canvas>
+      <img class="stage-fallback" id="stageFallback" src="assets/poster.png" alt="" hidden>
+    </div>
+
+    <div class="garden-copy" id="gardenCopy">
+      <header class="g-title" id="gTitle">
+        <p class="g-kicker"><span class="g-rule"></span><span>بمناسبة العام الجديد <b id="gYear">٢٠٢٧</b></span><span class="g-rule g-rule-r"></span></p>
+        <h2 class="g-h">
+          <span class="g-hline g-hl1"><b class="g-gold">كل عامٍ</b></span>
+          <span class="g-hline g-hl2"><b class="g-rose">وأنتِ أجمل</b></span>
+        </h2>
+        <div class="g-orn"><svg viewBox="0 0 420 34"><use href="#orn-line"/></svg></div>
+      </header>
+
+      <blockquote class="g-quote" id="gQuote">
+        <svg class="q-star" viewBox="0 0 24 24" aria-hidden="true"><use href="#star4"/></svg>
+        <p>«أحببتُكِ في ختامِ ديسمبر، وأحببتُكِ في بدايةِ يناير،<br>وأحبُّكِ حتى نهايةِ العمر.»</p>
+        <footer>عيدُ حبٍّ مُرسَلٌ لزمن</footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- ======================= particle overlay ======================= -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- ======================= the letter ======================= -->
+  <section class="letter" id="letter" aria-label="رسالة رأس السنة">
+    <div class="paper-texture" aria-hidden="true"></div>
+    <div class="letter-light" id="letterLight" aria-hidden="true"></div>
+    <div class="script script-tl" id="scriptTL" aria-hidden="true"></div>
+    <div class="script script-br" id="scriptBR" aria-hidden="true"></div>
+    <div class="letter-frame" aria-hidden="true"></div>
+
+    <div class="letter-stage" id="letterStage">
+
+      <!-- 0 · epigraph -->
+      <article class="beat beat-0" data-beat="0">
+        <div class="heart-wash" aria-hidden="true">
+          <svg viewBox="0 0 200 180">
+            <defs>
+              <radialGradient id="hw1" cx=".5" cy=".42" r=".62">
+                <stop offset="0" stop-color="#f7b7c9" stop-opacity=".9"/>
+                <stop offset=".55" stop-color="#f2a0b8" stop-opacity=".55"/>
+                <stop offset="1" stop-color="#f2a0b8" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="hwBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+            </defs>
+            <g filter="url(#hwBlur)">
+              <path d="M100 170 C 44 128, 12 94, 12 58 C 12 30, 34 12, 60 12 C 78 12, 92 21, 100 36 C 108 21, 122 12, 140 12 C 166 12, 188 30, 188 58 C 188 94, 156 128, 100 170 Z" fill="url(#hw1)"/>
+              <path d="M100 150 C 56 116, 30 88, 30 60 C 30 40, 46 26, 64 26 C 78 26, 90 34, 100 48 C 110 34, 122 26, 136 26 C 154 26, 170 40, 170 60 C 170 88, 144 116, 100 150 Z" fill="#f9cfda" opacity=".5"/>
+            </g>
+          </svg>
+        </div>
+        <h1 class="ln title rv">إهداء</h1>
+        <svg class="orn rv" viewBox="0 0 420 34" aria-hidden="true"><use href="#orn-line"/></svg>
+        <p class="ln rv epigraph">مساءُ الخيرِ… إلى من أُحبُّها في كلِّ عام،</p>
+        <p class="ln rv epigraph">وكأنّني أُحبُّها للمرّةِ الأولى.</p>
+      </article>
+
+      <!-- 1 · dedication -->
+      <article class="beat beat-1" data-beat="1">
+        <p class="ln rv">إلى التي تطيبُ الحياةُ بقربِها، ويأنسُ قلبي بذكرِها،</p>
+        <p class="ln rv">إلى التي أحببتُ فيها عمري وما تبقّى منه،</p>
+        <p class="ln rv">وأودعتُ لديها من الأماني ما أرجو أن أحيا طويلًا لأراه يتحقّق…</p>
+        <p class="ln emph rv">إليكِ يا حبيبتي أهدي حرفي،</p>
+        <p class="ln rv">يا أحنَّ ما وهبتني الأقدار،</p>
+        <p class="ln rv">ويا أعزَّ ما أستودعُ اللهَ في مستهلِّ كلِّ عام.</p>
+      </article>
+
+      <!-- 2 · gratitude -->
+      <article class="beat beat-2" data-beat="2">
+        <p class="ln rv">ها هو العامُ يتهيّأُ للرحيل،</p>
+        <p class="ln rv">وفي نفسي امتنانٌ عظيم لكلِّ ما غمرتِ به أيامي</p>
+        <p class="ln rv">من الحبِّ والأُنس، وللطمأنينةِ التي تسري في روحي كلما سمعتُ صوتك،</p>
+        <p class="ln rv">ولوجهكِ الذي أودُّ لو أطيلُ النظرَ إليه حتى أشبعَ من العمرِ كلِّه.</p>
+      </article>
+
+      <!-- 3 · love & longing -->
+      <article class="beat beat-3" data-beat="3">
+        <p class="ln rv">أحبُّكِ محبّةً جعلتني شديدَ التعلّقِ بالحياة، كثيرةَ التمنّي بطولها،</p>
+        <p class="ln rv">ففي صحبتِكِ لي متّسعٌ عذبٌ لكلِّ ما أرجوهُ من هذه الدنيا،</p>
+        <p class="ln rv">وفي قلبي من الحنينِ إليكِ ما يجعلني أستزيدُ من لقائكِ</p>
+        <p class="ln rv">وأنا في حضرتك، وأشتاقُ إليكِ قبل أن يحينَ موعدُ غيابك.</p>
+      </article>
+
+      <!-- 4 · tomorrows -->
+      <article class="beat beat-4" data-beat="4">
+        <p class="ln emph rv">أتعلمينَ يا حبيبتي؟</p>
+        <p class="ln rv">كلما سرحتُ بخيالي نحو الأعوامِ المقبلة، وجدتُكِ تسكنينَ</p>
+        <p class="ln rv">كلَّ ما رسمهُ خيالي من صورٍ للحياةِ الهانئة؛</p>
+        <p class="ln rv">في صباحاتي الوديعة، وفي أمسياتي الدافئة،</p>
+        <p class="ln rv">وفي البيتِ الذي أرجو أن يأوينا يومًا، فتألفُ جدرانَهُ ضحكاتُنا،</p>
+        <p class="ln rv">وتشهدُ زواياهُ على محبّتنا.</p>
+      </article>
+
+      <!-- 5 · prayer -->
+      <article class="beat beat-5" data-beat="5">
+        <p class="ln rv">أرجو أن يُمهِلَنا العمرُ حتى تشبعَ قلوبُنا من الأُنسِ ببعضنا،</p>
+        <p class="ln rv">وأن نُدرِكَ من الأيامِ ما يجعلنا نتأمّلُ سنواتِنا الماضيةَ بقلوبٍ راضية،</p>
+        <p class="ln rv">ونحمدَ اللهَ على كلِّ لحظةٍ وهبنا إيّاها معًا.</p>
+      </article>
+
+      <!-- 6 · closing -->
+      <article class="beat beat-6 beat-final" data-beat="6">
+        <div class="seal rv" aria-hidden="true">
+          <svg viewBox="0 0 140 132">
+            <defs>
+              <linearGradient id="sealFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#b43b56"/><stop offset=".5" stop-color="#86233c"/><stop offset="1" stop-color="#5a1327"/>
+              </linearGradient>
+              <radialGradient id="sealGloss" cx=".34" cy=".26" r=".62">
+                <stop offset="0" stop-color="#ffe1e6" stop-opacity=".78"/><stop offset=".45" stop-color="#ffb1c0" stop-opacity=".16"/><stop offset="1" stop-color="#ffb1c0" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <path d="M70 124 C 32 97, 8 73, 8 45 C 8 24, 25 9, 45 9 C 57 9, 66 16, 70 27 C 74 16, 83 9, 95 9 C 115 9, 132 24, 132 45 C 132 73, 108 97, 70 124 Z" fill="url(#sealFill)" stroke="#d8ab6e" stroke-width="1.6"/>
+            <path d="M70 113 C 39 91, 17 70, 17 46 C 17 29, 31 17, 47 17 C 57 17, 65 23, 70 34 C 75 23, 83 17, 93 17 C 109 17, 123 29, 123 46 C 123 70, 101 91, 70 113 Z" fill="none" stroke="#f1d19e" stroke-opacity=".55" stroke-width="1" stroke-dasharray="1.5 5" stroke-linecap="round"/>
+            <path d="M70 124 C 32 97, 8 73, 8 45 C 8 24, 25 9, 45 9 C 57 9, 66 16, 70 27 C 74 16, 83 9, 95 9 C 115 9, 132 24, 132 45 C 132 73, 108 97, 70 124 Z" fill="url(#sealGloss)"/>
+            <g transform="translate(70 55)" fill="#f7d9a6">
+              <path d="M0 -19 C 2 -6 6 -2 19 0 C 6 2 2 6 0 19 C -2 6 -6 2 -19 0 C -6 -2 -2 -6 0 -19 Z" opacity=".95"/>
+              <circle cx="0" cy="0" r="3.1" fill="#7c1f36"/>
+            </g>
+          </svg>
+        </div>
+        <p class="ln final-q rv">«أحببتُكِ في ختامِ ديسمبر،</p>
+        <p class="ln final-q rv">وأحببتُكِ في بدايةِ يناير،</p>
+        <p class="ln final-q rv">وأحبُّكِ حتى نهايةِ العمر.»</p>
+        <svg class="orn rv" viewBox="0 0 420 34" aria-hidden="true"><use href="#orn-line"/></svg>
+        <p class="ln sign rv">عيدُ حبٍّ مُرسَلٌ لزمن</p>
+        <p class="ln date rv" id="letterDate">ديسمبر ٢٠٢٦ — يناير ٢٠٢٧</p>
+      </article>
+
+    </div>
+
+    <ol class="pips" id="pips" aria-hidden="true"></ol>
+    <div class="letter-progress" aria-hidden="true"><i id="letterProgress"></i></div>
+  </section>
+
+  <!-- ======================= overture ======================= -->
+  <section class="overture" id="overture" aria-label="إهداء بمناسبة العام الجديد">
+    <div class="ov-glow" id="ovGlow" aria-hidden="true"></div>
+    <div class="ov-inner" id="ovInner">
+      <p class="ov-kicker">
+        <span class="ov-rule"></span>
+        <span class="ov-kicker-text">بمناسبة العام الجديد <b id="ovYear">٢٠٢٧</b></span>
+        <span class="ov-rule ov-rule-r"></span>
+      </p>
+      <h1 class="ov-title" id="ovTitle">إهداء</h1>
+      <div class="ov-orn" aria-hidden="true"><svg viewBox="0 0 420 34"><use href="#orn-line"/></svg></div>
+      <p class="ov-sub">إلى من أُحبُّها في كلِّ عام… وكأنّني أُحبُّها للمرّةِ الأولى</p>
+    </div>
+  </section>
+
+  <!-- ======================= transitions ======================= -->
+  <div class="bloom-wipe" id="bloomWipe" aria-hidden="true"></div>
+  <div class="wipe" id="wipe" aria-hidden="true"></div>
+
+  <noscript>
+    <div style="position:fixed;inset:0;z-index:99;background:#07050e;color:#fff;display:grid;place-items:center;font-family:Tahoma,sans-serif;text-align:center;padding:24px">
+      هذا الموقع يحتاج JavaScript لتشغيل الرسم المتحرك والموسيقى.
+    </div>
+  </noscript>
+
+  <script src="scene_data.js"></script>
+  <script src="renderer.js"></script>
+  <script src="music.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

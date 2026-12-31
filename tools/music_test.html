@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><pre id="o"></pre>
+<script src="../music.js"></script>
+<script>
+(async () => {
+  const out = [];
+  try {
+    const SR = 48000;
+    const META = window.GARDEN_MUSIC_META;
+    const total = 0.2 + META.BAR * 4 + 1.5;
+    const off = new OfflineAudioContext(2, Math.ceil(SR * total), SR);
+    const gm = new GardenMusic();
+    gm.ctx = off;
+    gm._buildGraph();
+    for (let b = 0; b < 4; b++) gm.scheduleBar(b, 0.15 + b * META.BAR);
+    gm.scheduleBar(9, 0.15 + 4 * META.BAR); // second loop variation
+    // also simulate a couple of chimes
+    const buf = await off.startRendering();
+    const L = buf.getChannelData(0), R = buf.getChannelData(1);
+    let peak = 0, sum = 0, n = 0, nan = 0;
+    let secPeak = [];
+    const perSec = Math.floor(SR);
+    for (let s = 0; s * perSec < L.length; s++) {
+      let pk = 0, sm = 0, cnt = 0;
+      for (let i = s * perSec; i < Math.min((s + 1) * perSec, L.length); i++) {
+        const v = (L[i] + R[i]) * 0.5;
+        if (!isFinite(v)) nan++;
+        const a = Math.abs(v);
+        if (a > pk) pk = a;
+        sm += v * v; cnt++;
+      }
+      secPeak.push(pk.toFixed(3) + '/' + Math.sqrt(sm / cnt).toFixed(3));
+      peak = Math.max(peak, pk);
+      sum += sm; n += cnt;
+    }
+    out.push('seconds: ' + total.toFixed(1) + '  length: ' + (L.length / SR).toFixed(2));
+    out.push('peak: ' + peak.toFixed(4) + '  rms: ' + Math.sqrt(sum / n).toFixed(4) + '  non-finite: ' + nan);
+    out.push('per-second peak/rms: ' + secPeak.join('  '));
+  } catch (e) {
+    out.push('ERROR: ' + (e && e.stack || e));
+  }
+  document.getElementById('o').textContent = out.join('\n');
+})();
+</script>

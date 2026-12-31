@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; width: 540px; height: 960px; }
+  #out { position: fixed; left: 560px; top: 0; color: #0f0; font: 14px monospace; white-space: pre; }
+  body.full canvas { width: 1080px; height: 1920px; }
+  body.full #out { left: 0; top: 0; z-index: 5; }
+</style>
+</head>
+<body>
+<canvas id="view" width="1080" height="1920"></canvas>
+<div id="out"></div>
+<script src="../scene_data.js"></script>
+<script src="../renderer.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const yaw = parseFloat(params.get('yaw') ?? '81.933');
+const tilt = parseFloat(params.get('tilt') ?? '30');
+const wing = parseFloat(params.get('wing') ?? '-15.6');
+const bloomT = parseFloat(params.get('bloom') ?? '1');
+if (params.get('css') === 'full') document.body.classList.add('full');
+const out = document.getElementById('out');
+try {
+  const META = window.LILY_SCENE.meta;
+  window.__debugGL = params.get('debug') === 'gl';
+  const r = new LilyRenderer(document.getElementById('view'));
+  r.debugGL = window.__debugGL;
+  const bloom = new Float32Array(9);
+  for (let i = 0; i < 9; i++) {
+    const b = 0.10 + (META.lilyBloom[i] - 0.10) * bloomT;
+    bloom[i] = b;
+  }
+  const state = { yawDeg: yaw, tiltDeg: tilt, zoom: 1, bloom, wingDeg: wing, doReadback: true };
+  r.render(state);
+  r._readLetters();
+  const gl = r.gl;
+  const px = new Uint8Array(4);
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // force finish
+  const frames = parseInt(params.get('frames') ?? '8', 10);
+  const t0 = performance.now();
+  for (let f = 0; f < frames; f++) { state.yawDeg = yaw + f * 4; r.render(state); }
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const t1 = performance.now();
+  const t2 = performance.now();
+  for (let f = 0; f < 3; f++) { r._readLetters(); }
+  const t3 = performance.now();
+  const err = gl.getError();
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  out.textContent = 'ok\nletters=' + r.letters + '\nms/frame=' + ((t1 - t0) / frames).toFixed(2)
+    + '\nreadback=' + ((t3 - t2) / 3).toFixed(2)
+    + '\nglError=' + err
+    + '\nrenderer=' + (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '?');
+  document.title = 'ok letters ' + r.letters;
+} catch (e) {
+  out.textContent = 'ERROR: ' + (e && e.stack || e);
+  document.title = 'ERR';
+}
+</script>
+</body>
+</html>

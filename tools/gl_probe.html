@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><pre id="o"></pre><script>
+const c = document.createElement('canvas');
+const gl = c.getContext('webgl2');
+const names = ['blendFunci','blendEquationi','blendFuncSeparatei','blendEquationSeparatei','drawBuffers','clearBufferfv','createVertexArray','vertexAttribIPointer','texSubImage2D'];
+let s = 'webgl2=' + !!gl + '\n';
+if (gl) {
+  for (const n of names) s += n + '=' + typeof gl[n] + '\n';
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  s += 'renderer=' + (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) + '\n';
+  s += 'version=' + gl.getParameter(gl.VERSION) + '\n';
+}
+document.getElementById('o').textContent = s;
+</script>
