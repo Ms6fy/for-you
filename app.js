@@ -1,7 +1,7 @@
 /* إهداء · كل عامٍ وأنتِ أجمل — cinematic New Year experience.
  * Three acts, no buttons:
  *   overture → golden title over a starry sky
- *   letter   → heartfelt Arabic letter on ivory paper (auto-advancing beats)
+ *   letter   → heartfelt Arabic letter on ivory paper (manual navigation)
  *   garden   → living ASCII lily bouquet (WebGL2) that answers the cursor, with music
  */
 (function () {
@@ -140,11 +140,21 @@
     { at: 3.65, run: false, fn: () => { const w = innerWidth, h = innerHeight; launchFirework(w * 0.78, h * 0.22, { pal: 'gold', size: 1.05 }); } },
     { at: 4.55, run: false, fn: () => { const w = innerWidth, h = innerHeight; launchFirework(w * 0.58, h * 0.38, { pal: 'mixed', size: 0.9 }); launchFirework(w * 0.14, h * 0.34, { pal: 'champagne', size: 0.8 }); } },
     { at: 5.55, run: false, fn: () => { const w = innerWidth, h = innerHeight; launchFirework(w * 0.86, h * 0.36, { pal: 'gold', size: 0.9 }); } },
-    { at: 6.25, run: false, fn: () => ov.classList.add('is-leaving') },
-    { at: 6.70, run: false, fn: () => startWipe() },
-    { at: 7.20, run: false, fn: () => enterLetter() },
   ];
   let wipeTimer = 0, letterTimer = 0, bloomWipeTimer = 0;
+  let introWipeTimer = 0, introEnterTimer = 0, introLeaving = false;
+
+  // Keep the original transition choreography, starting only on user input.
+  function requestLetter() {
+    if (act !== 'overture' || introLeaving) return;
+    introLeaving = true;
+    ov.classList.add('is-leaving');
+    introWipeTimer = setTimeout(startWipe, 450);
+    introEnterTimer = setTimeout(() => {
+      introLeaving = false;
+      enterLetter();
+    }, 950);
+  }
 
   function startWipe() {
     if (!wipeEl) return;
@@ -583,7 +593,6 @@
 
   // ------------------------------------------------------------------ garden layout (side vs stacked)
   const mqSide = window.matchMedia('(min-width: 1000px) and (min-aspect-ratio: 4/3)');
-  const gTitleEl = $('#gTitle'), gQuoteEl = $('#gQuote');
   function layoutGarden() {
     const W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight);
     // wide desktops use side columns; phones held sideways get the same treatment
@@ -594,28 +603,15 @@
       const compact = H <= 600;
       const goff = clamp(W * 0.042, compact ? 14 : 16, 96);
       const colT = Math.min(W * (compact ? 0.27 : 0.275), 470);
-      const colQ = Math.min(W * 0.25, 390);
+      const colQ = Math.min(W * (compact ? 0.25 : 0.25), 390);
       const gfs = clamp(Math.min(colT * 0.2, H * (compact ? 0.105 : 0.1)), compact ? 29 : 44, 100);
       garden.style.setProperty('--goff', goff.toFixed(1) + 'px');
       garden.style.setProperty('--gcol-t', colT.toFixed(1) + 'px');
       garden.style.setProperty('--gcol-q', colQ.toFixed(1) + 'px');
       garden.style.setProperty('--gfs', gfs.toFixed(1) + 'px');
-      garden.style.removeProperty('--sh');
     } else {
       const gfs = clamp(Math.min(W * 0.148, H * 0.072), 32, 80);
       garden.style.setProperty('--gfs', gfs.toFixed(1) + 'px');
-      garden.style.removeProperty('--goff');
-      garden.style.removeProperty('--sh');     // back to the CSS default (full height) for measuring
-      // The bouquet inside the stage spans y 22%..81% (x 5%..95%) of the 9:16 frame.
-      // Pick the tallest stage whose flowers still clear the title above and the quote below.
-      const csT = getComputedStyle(gTitleEl), csQ = getComputedStyle(gQuoteEl);
-      const topInset = parseFloat(csT.top) || 0, botInset = parseFloat(csQ.bottom) || 0;
-      const titleH = gTitleEl.offsetHeight, quoteH = gQuoteEl.offsetHeight;
-      const gap = Math.max(6, Math.round(H * 0.012));
-      const maxFromTop = (H - 2 * (topInset + titleH + gap)) / 0.56;
-      const maxFromBottom = (H - 2 * (botInset + quoteH + gap)) / 0.62;
-      const sh = Math.max(200, Math.min(H, 1.77778 * W, maxFromTop, maxFromBottom));
-      garden.style.setProperty('--sh', sh.toFixed(1) + 'px');
     }
   }
 
@@ -915,7 +911,7 @@
       };
       spinVel = 0;
       body.classList.add('is-dragging');
-    } else if (act === 'letter') {
+    } else if (act === 'letter' || act === 'overture') {
       down = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, dist: 0, dy: 0 };
     }
   }
@@ -936,6 +932,10 @@
     if (down && e.pointerId === down.id) {
       const d = down;
       down = null;
+      if (act === 'overture') {
+        if (d.dist < 12 || d.dy < -46) requestLetter();
+        return;
+      }
       if (act !== 'letter') return;
       if (d.dist < 12) { nextBeat(); return; }       // tap / click advances the letter
       if (d.dy < -46) nextBeat();                     // swipe up (touch)
@@ -954,6 +954,9 @@
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
       zoomTarget = clamp(zoomTarget * Math.exp(-dy * 0.0012), 0.72, 1.45);
       lastMoveTime = time;
+    } else if (act === 'overture') {
+      e.preventDefault();
+      if (e.deltaY > 0) requestLetter();
     } else if (act === 'letter') {
       e.preventDefault();
       const now = performance.now();
@@ -1010,12 +1013,13 @@
         default: break;
       }
     } else if (act === 'overture') {
-      if (code === 'Enter' || code === 'ArrowDown') { e.preventDefault(); skipTo('letter'); }
+      if (code === 'Enter' || code === 'ArrowDown') { e.preventDefault(); requestLetter(); }
     }
   }
 
   // ------------------------------------------------------------------ debug / automation: jump between acts
   function skipTo(name, beatIdx) {
+    clearTimeout(introWipeTimer); clearTimeout(introEnterTimer); introLeaving = false;
     beatLeaveTimers.forEach(clearTimeout);
     beatLeaveTimers = [];
     clearTimeout(wipeTimer); clearTimeout(letterTimer); clearTimeout(bloomWipeTimer);
@@ -1068,7 +1072,6 @@
       beatT += dt;
       const pr = clamp(beatT / beatDwell, 0, 1);
       if (letterProgress) letterProgress.style.transform = `scaleX(${pr.toFixed(4)})`;
-      if (beatT >= beatDwell) nextBeat();
     } else {
       updateGarden(dt);
     }
@@ -1109,9 +1112,6 @@
   else if (mqSide.addListener) mqSide.addListener(layoutGarden);
 
   onResize();
-  // metrics change once the webfonts arrive: re-measure the stacked garden layout
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutGarden).catch(() => {});
-  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', layoutGarden);
 
   // debugging / automation hook
   window.__lily = {

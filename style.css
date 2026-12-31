@@ -5,16 +5,20 @@
 /* ---------- fonts (bundled locally, work offline) ---------- */
 @font-face { font-family: "Amiri"; src: url("fonts/Amiri-400-n.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Amiri"; src: url("fonts/Amiri-700-n.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Aref Ruqaa"; src: url("fonts/Aref-Ruqaa-400-n.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Aref Ruqaa"; src: url("fonts/Aref-Ruqaa-700-n.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Noto Kufi Arabic"; src: url("fonts/Noto-Kufi-400-n.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Noto Kufi Arabic"; src: url("fonts/Noto-Kufi-500-n.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "Noto Kufi Arabic"; src: url("fonts/Noto-Kufi-700-n.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("fonts/Playfair-Display-500-n.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("fonts/Playfair-Display-500-i.ttf") format("truetype"); font-weight: 500; font-style: italic; font-display: swap; }
 @font-face { font-family: "Allura"; src: url("fonts/Allura-400-n.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 
 :root {
   --f-body: "Amiri", "Traditional Arabic", "Segoe UI", serif;
   --f-display: "Aref Ruqaa", "Amiri", "Traditional Arabic", serif;
   --f-kufi: "Noto Kufi Arabic", "Segoe UI", "Tahoma", sans-serif;
+  --f-latin: "Playfair Display", Georgia, serif;
   --f-script: "Allura", "Segoe Script", cursive;
 
   --night: #07050e;
@@ -859,8 +863,9 @@ body[data-act="garden"].is-dragging { cursor: grabbing; }
   .letter-stage { padding-bottom: clamp(46px, 8dvh, 70px); }
 }
 
-/* small portrait phones: pull the copy to the edges; app.js sizes the bouquet to the space left between */
+/* small portrait phones: shrink the bouquet a little so the title and quote stay clear of the flowers */
 @media (max-width: 900px) and (max-height: 700px) and (orientation: portrait) {
+  .garden { --sh: min(100dvh, 134vw); }
   .g-title { top: clamp(10px, 2.6dvh, 20px); }
   .g-quote { bottom: clamp(10px, 2.8dvh, 20px); }
 }
