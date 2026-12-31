@@ -64,7 +64,10 @@
 
   function showFallback() {
     fallbackMode = true;
-    if (stageFallback) stageFallback.hidden = false;
+    if (stageFallback && !(window.LILY_LITE && window.LilyLite)) {
+      stageFallback.src = stageFallback.dataset.src;
+      stageFallback.hidden = false;
+    }
     if (stageCanvas) stageCanvas.style.display = 'none';
   }
   if (S && S.meta && window.LilyRenderer) {
@@ -213,6 +216,7 @@
     }
     resetGardenSim();
     garden.classList.add('is-on');
+    if (window.LilyLite) window.LilyLite.show();
   }
 
   // ------------------------------------------------------------------ music (no UI, auto-start + unlock on first gesture)
@@ -244,6 +248,11 @@
   ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach((ev) => {
     window.addEventListener(ev, onFirstGesture, { capture: true, passive: true });
   });
+  if (window.LILY_LITE) {
+    ['pointerup', 'touchend', 'click'].forEach((ev) => {
+      window.addEventListener(ev, onFirstGesture, { capture: true, passive: true });
+    });
+  }
   if (music.on) {
     music.on('error', (d) => console.warn('audio error', d));
   }
@@ -282,7 +291,7 @@
     }
   }
 
-  const CANVAS_SCALE = 0.8;   // 2D overlay canvases are soft glows: render slightly under CSS pixels
+  const CANVAS_SCALE = window.LILY_LITE ? 0.45 : 0.8;
   function resizeSky() {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * CANVAS_SCALE;
     sky.W = Math.max(1, window.innerWidth);
@@ -617,7 +626,8 @@
 
   // ------------------------------------------------------------------ garden simulation
   const STAGE_W = 1080, STAGE_H = 1920;
-  const targetBloom = new Float32Array(META.lilyBloom || DEFAULT_META.lilyBloom);
+  const targetBloom = new Float32Array(9).fill(1);
+  targetBloom.set((META.lilyBloom || DEFAULT_META.lilyBloom).slice(0, 9));
   const bloom = new Float32Array(9);
   const bloomDelay = new Float32Array(9);
   const bloomPhase = new Float32Array(9);
@@ -645,7 +655,9 @@
     panX: 0, panY: 0, brightness: 1, doReadback: false,
   };
 
+  let liteDrag = 0;
   function resetGardenSim() {
+    liteDrag = 0;
     bloomClock = 0; pulseAge = 9; yaw = META.turn; spinVel = META.spinSpeed;
     yawOffset = 0; tiltOffset = 0; zoom = 1; zoomTarget = 1; panX = 0; panY = 0;
     smoothNX = 0; smoothNY = 0; ptrActive = 0; dragD = null;
@@ -671,7 +683,8 @@
   }
 
   function stagePoint(e) {
-    const r = stageCanvas.getBoundingClientRect();
+    const stage = fallbackMode ? $('#stageWrap') : stageCanvas;
+    const r = stage.getBoundingClientRect();
     const w = r.width || 1, h = r.height || 1;
     return [
       clamp(((e.clientX - r.left) / w) * STAGE_W, 0, STAGE_W),
@@ -744,6 +757,12 @@
     zoom = damp(zoom, zoomTarget, 8, dt);
     garden.style.setProperty('--gx', smoothNX.toFixed(4));
     garden.style.setProperty('--gy', smoothNY.toFixed(4));
+    if (window.LilyLite) {
+      if (!dragD) liteDrag = damp(liteDrag, 0, 0.7, dt);
+      const opening = 0.88 + 0.12 * smooth(0, 3.5, bloomClock);
+      window.LilyLite.update(-smoothNX * 7 + liteDrag * 5, -smoothNY * 4,
+        liteDrag * 3, zoom * opening * (1 - bell * 0.035));
+    }
 
     // bloom timeline + click pulse
     const contraction = 1 - 0.34 * bell;
@@ -884,6 +903,7 @@
         dragD.lastX = e.clientX; dragD.lastY = e.clientY; dragD.lastT = now;
         dragD.dist += Math.abs(dx) + Math.abs(dy);
         if (dragD.dist > 5 && dx !== 0) {
+          if (window.LILY_LITE) liteDrag = clamp(liteDrag + dx / 180, -1, 1);
           const dyaw = -dx * 0.42;        // dragging right spins the bouquet clockwise
           yaw = ((yaw + dyaw) % 360 + 360) % 360;
           const v = clamp(dyaw / dtm, -520, 520);
@@ -1020,6 +1040,7 @@
   // ------------------------------------------------------------------ debug / automation: jump between acts
   function skipTo(name, beatIdx) {
     clearTimeout(introWipeTimer); clearTimeout(introEnterTimer); introLeaving = false;
+    if (window.LilyLite && name !== 'garden') window.LilyLite.hide();
     beatLeaveTimers.forEach(clearTimeout);
     beatLeaveTimers = [];
     clearTimeout(wipeTimer); clearTimeout(letterTimer); clearTimeout(bloomWipeTimer);
@@ -1058,6 +1079,7 @@
   let loopTick = 0, skyAcc = 0, fxAcc = 0;
   function loop(now) {
     requestAnimationFrame(loop);
+    if (window.LILY_LITE && now - lastTime < 32) return;
     const raw = (now - lastTime) / 1000;
     lastTime = now;
     if (raw > 0) fps = fps * 0.92 + (1 / Math.max(raw, 0.0005)) * 0.08;

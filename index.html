@@ -7,7 +7,7 @@
   <meta name="description" content="إهداء بمناسبة العام الجديد… رسالةٌ من القلب، وحديقة زنابق حيّة تُزهر بالحروف وتتفاعل معك.">
   <title>إهداء · كل عامٍ وأنتِ أجمل</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='86'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=bloom1">
 </head>
 <body data-act="overture">
 
@@ -62,7 +62,7 @@
     <div class="aura" id="aura" aria-hidden="true"></div>
     <div class="stage-wrap" id="stageWrap">
       <canvas id="view" width="1080" height="1920" aria-label="بوكيه زنابق مرسوم بالحروف يتحرك ويتفاعل معك"></canvas>
-      <img class="stage-fallback" id="stageFallback" src="assets/poster.png" alt="" hidden>
+      <img class="stage-fallback" id="stageFallback" data-src="assets/poster.png" alt="" hidden>
     </div>
 
     <div class="garden-copy" id="gardenCopy">
@@ -78,7 +78,7 @@
       <blockquote class="g-quote" id="gQuote">
         <svg class="q-star" viewBox="0 0 24 24" aria-hidden="true"><use href="#star4"/></svg>
         <p>«أحببتُكِ في ختامِ ديسمبر، وأحببتُكِ في بدايةِ يناير،<br>وأحبُّكِ حتى نهايةِ العمر.»</p>
-        <footer>عيدُ حبٍّ مُرسَلٌ لزمن</footer>
+       
       </blockquote>
     </div>
   </section>
@@ -188,7 +188,7 @@
         <p class="ln final-q rv">وأحببتُكِ في بدايةِ يناير،</p>
         <p class="ln final-q rv">وأحبُّكِ حتى نهايةِ العمر.»</p>
         <svg class="orn rv" viewBox="0 0 420 34" aria-hidden="true"><use href="#orn-line"/></svg>
-        <p class="ln sign rv">عيدُ حبٍّ مُرسَلٌ لزمن</p>
+        
         <p class="ln date rv" id="letterDate">ديسمبر ٢٠٢٦ — يناير ٢٠٢٧</p>
       </article>
 
@@ -223,9 +223,6 @@
     </div>
   </noscript>
 
-  <script src="scene_data.js"></script>
-  <script src="renderer.js"></script>
-  <script src="music.js"></script>
-  <script src="app.js"></script>
+  <script src="bootstrap.js?v=bloom1"></script>
 </body>
 </html>

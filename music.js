@@ -325,6 +325,15 @@
       const ctx = this.ctx;
       this.playing = true;
       this._emit('state', this.info());
+      // Kick the external element synchronously as well: iOS Safari only unlocks media when
+      // play() is called straight from the user-gesture handler, not from a later .then().
+      if (this.mode === 'external' && this.external) {
+        if (!this.external.wired) this.external.el.volume = clamp(this.volume, 0, 1);
+        try {
+          const p = this.external.el.play();
+          if (p && p.catch) p.catch(() => {});
+        } catch (err) { /* ignore */ }
+      }
       const resumed = ctx.state !== 'running'
         ? Promise.resolve(ctx.resume()).catch(() => {})
         : Promise.resolve();

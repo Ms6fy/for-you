@@ -888,3 +888,59 @@ body[data-act="garden"].is-dragging { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) {
   .night-rays, .night-nebula, .g-gold, .g-rose, .ov-title, .beat-0 .heart-wash svg { animation: none !important; }
 }
+
+/* Lightweight mobile bouquet. Two small image layers replace the GPU scene. */
+.lite-bouquet, .lite-motion, .lite-breathe, .lite-breathe img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lite-bouquet { opacity: 0; transition: opacity 1s ease; }
+.lite-bouquet.is-shown { opacity: 1; }
+.lite-motion {
+  transform: translate(var(--lite-x, 0%), var(--lite-y, 0%))
+    rotate(var(--lite-angle, 0deg)) scale(var(--lite-scale, 1));
+  transform-origin: center;
+}
+.lite-breathe { animation: lite-breathe 6s ease-in-out infinite alternate; }
+.lite-breathe img {
+  object-fit: fill;
+  opacity: 0;
+  transition: opacity 0.48s ease-in-out;
+}
+.lite-breathe img.is-front { opacity: 1; }
+@keyframes lite-breathe {
+  from { transform: translateY(0); }
+  to { transform: translateY(-0.65%) scale(1.008); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lite-breathe { animation: none; }
+  .lite-breathe img, .lite-bouquet { transition: none; }
+}
+
+/* Avoid oversized compositing layers on iOS and other small touch devices. */
+.lily-lite .night-rays {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  transform: none;
+  animation: none;
+}
+.lily-lite .night-nebula {
+  inset: 0;
+  animation: none;
+  will-change: auto;
+}
+.lily-lite .stage-wrap, .lily-lite .letter,
+.lily-lite .letter.is-leaving, .lily-lite .ov-inner,
+.lily-lite .overture.is-leaving .ov-inner,
+.lily-lite .ov-title, .lily-lite .overture.show-title .ov-title,
+.lily-lite .ov-sub, .lily-lite .overture.show-sub .ov-sub,
+.lily-lite .g-gold, .lily-lite .g-rose {
+  filter: none;
+  will-change: auto;
+}
+.lily-lite .wipe, .lily-lite .bloom-wipe { display: none; }
